@@ -278,7 +278,7 @@ export default function Home() {
           <div className="mb-6 text-center">
             <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#176B46]">Notre engagement</span>
             <h2 className="aina-display mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
-              Agir. Construire. Transformer.
+              Agir. Construire. 
             </h2>
             <div className="mx-auto mt-3 h-[3px] w-12 rounded-full bg-[#176B46]"/>
           </div>
