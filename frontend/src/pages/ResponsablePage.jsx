@@ -77,10 +77,16 @@ export default function ResponsablePage() {
     return [...map].map(([id, nom]) => ({ id, nom })).sort((a, b) => a.nom.localeCompare(b.nom));
   }, [groupes]);
   const groupesFiltres = useMemo(() => groupes.filter(g => !communeId || String(g.commune_id) === communeId), [groupes, communeId]);
-  const filtered = useMemo(() => membres.filter(m => {
+const filtered = useMemo(() => membres
+  .filter(m => {
     if (communeId && String(m.commune_id) !== communeId) return false;
     if (codegs && String(m.codegs) !== codegs) return false;
     return norm([fullName(m), m.Poste, m.numero_menage ?? m.num_menage, m.nomgs, m.commune].join(' ')).includes(norm(search));
+  })
+  .sort((a, b) => {
+    const numA = Number(a.numero_menage ?? a.num_menage ?? 0);
+    const numB = Number(b.numero_menage ?? b.num_menage ?? 0);
+    return numA - numB;
   }), [membres, communeId, codegs, search]);
   const openModal = m => { setModal(m); setPoste(m.Poste || 'Membre'); };
   const save = async e => {
