@@ -109,7 +109,12 @@ exports.getResponsables = async (req, res) => {
       ) r ON TRUE
       LEFT JOIN communes c ON c.id_commune = g.commune_id
       ${conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''}
-      ORDER BY g.codegs, mn.numero_menage, m.nom_membre, m.prenom_membre
+      ORDER BY
+      g.commune_id ASC,
+      mn.numero_menage ASC,
+      g.codegs ASC,
+      m.nom_membre ASC,
+      m.prenom_membre ASC
     `, { replacements, type: QueryTypes.SELECT });
 
     return res.json(data);
