@@ -375,15 +375,17 @@ const GroupePage=()=>{
                         <span className="text-sm text-slate-400">-</span>
                       )}
                     </td>
-
-                    <td className="px-3.5 py-2.5">
-                      <div className="flex flex-wrap gap-1.5">
-                        {g.nummenage?.split(',').map((m,i)=>(
-                          <span key={i} className="px-2 py-0.5 bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300 rounded-md text-xs font-medium tabular-nums ring-1 ring-inset ring-sky-100 dark:ring-sky-900">{m.trim()}</span>
-                        ))}
-                      </div>
-                    </td>
-
+                      <td className="px-3.5 py-2.5">
+                        <div className="w-[168px] max-w-full overflow-x-auto overflow-y-hidden custom-scrollbar">
+                          <div className="flex w-max gap-1.5">
+                            {g.nummenage?.split(',').filter(m=>m.trim()).map((m,i)=>(
+                              <span key={i} className="w-[52px] shrink-0 h-6 flex items-center justify-center bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300 rounded-md text-xs font-medium tabular-nums ring-1 ring-inset ring-sky-100 dark:ring-sky-900">
+                                {m.trim()}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </td>
                     <td className="px-3.5 py-2.5">
                       <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                         <MapPin size={16} className="text-slate-400 dark:text-slate-500 shrink-0"/>
