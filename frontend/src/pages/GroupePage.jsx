@@ -172,29 +172,26 @@ const GroupePage=()=>{
   };
 
   // Gestion de la saisie des ménages pour accepter uniquement des chiffres séparés par des virgules (ex: 1, 2, 12 sans zéros superflus au début)
-  const handleMenageChange = (e) => {
-    const rawValue = e.target.value;
-    // Autoriser uniquement les chiffres et les virgules
-    const filtered = rawValue.replace(/[^0-9,]/g, '');
-    
-    // Nettoyer chaque nombre pour enlever les zéros initiaux (ex: "01" -> "1")
-    const cleaned = filtered
-      .split(',')
-      .map(item => {
-        const trimmed = item.trim();
-        return trimmed === '' ? '' : String(Number(trimmed));
-      })
-      .join(', ');
-
-    setFormData({...formData, nummenage: cleaned});
+  const handleMenageChange = e => {
+    const value = e.target.value.replace(/[^0-9,]/g, '');
+    const cleaned = value.split(',').map(item => {
+      const trimmed = item.trim();
+      return trimmed ? String(Number(trimmed)) : '';
+    }).join(', ');
+    setFormData(prev => ({...prev, nummenage: cleaned}));
   };
 
   const handleSubmit=async(e)=>{
     e.preventDefault();
 
-    const inputMenages=formData.nummenage.split(',').map(m=>m.trim()).filter(Boolean);
-    if(inputMenages.some(n=>!/^\d+$/.test(n)||Number(n)<1)||new Set(inputMenages.map(Number)).size!==inputMenages.length){
-      Toast.fire({icon:'error',title:'Numéros de ménage invalides ou répétés'});return;
+    const inputMenages = formData.nummenage.split(',')
+      .map(m => m.trim())
+      .filter(Boolean)
+      .map(Number);
+
+    if (!inputMenages.length || inputMenages.some(n => !Number.isSafeInteger(n) || n <= 0) || new Set(inputMenages).size !== inputMenages.length) {
+      Toast.fire({icon:'error', title:'Numéros de ménage invalides ou répétés'});
+      return;
     }
     const existingMenages=new Set();
     const selectedCommune=isAdmin?formData.commune_id:user?.commune_id;

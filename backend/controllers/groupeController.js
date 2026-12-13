@@ -1,3 +1,4 @@
+
 const { Op, QueryTypes } = require('sequelize');
 const sequelize = require('../config/db');
 const Groupe = require('../models/Groupe');
@@ -14,9 +15,10 @@ const group = (req, transaction) => Groupe.findOne({ where: { codegs: id(req.par
 
 const parseMenages = value => {
   const items = Array.isArray(value) ? value : String(value ?? '').split(',');
-  if (!items.length || items.some(v => !/^\d+$/.test(String(v).trim()))) return null;
-  const numbers = items.map(id);
-  return numbers.some(n => !n) || new Set(numbers).size !== numbers.length ? null : numbers;
+  if (!items.length) return null;
+  const numbers = items.map(v => id(String(v).trim()));
+  if (numbers.some(n => n === null) || new Set(numbers).size !== numbers.length) return null;
+  return numbers;
 };
 
 const parseDate = value => {
@@ -72,18 +74,18 @@ const syncResponsables = async (codegs, transaction) => {
   `, { replacements: { codegs }, transaction });
 };
 
-  const hasRemovedResponsibilities = async (codegs, ids, transaction) => {
-    const rows = await sequelize.query(`
-      SELECT 1
-      FROM responsables r
-      JOIN membres m ON m.nummembre = r."NumMembre"
-      WHERE r.codegs = :codegs
-        AND m.id_menage NOT IN (:ids)
-        AND LOWER(TRIM(COALESCE(r."Poste", ''))) NOT IN ('', 'membre')
-      LIMIT 1
-    `, { replacements: { codegs, ids }, type: QueryTypes.SELECT, transaction });
-    return rows.length > 0;
-  };
+const hasRemovedResponsibilities = async (codegs, ids, transaction) => {
+  const rows = await sequelize.query(`
+    SELECT 1
+    FROM responsables r
+    JOIN membres m ON m.nummembre = r."NumMembre"
+    WHERE r.codegs = :codegs
+      AND m.id_menage NOT IN (:ids)
+      AND LOWER(TRIM(COALESCE(r."Poste", ''))) NOT IN ('', 'membre')
+    LIMIT 1
+  `, { replacements: { codegs, ids }, type: QueryTypes.SELECT, transaction });
+  return rows.length > 0;
+};
 
 const reseauReference = async (nomgs, transaction) => {
   const rows = await Reseau.findAll({ attributes: ['NomGS'], transaction });
