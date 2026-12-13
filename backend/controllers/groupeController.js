@@ -72,15 +72,18 @@ const syncResponsables = async (codegs, transaction) => {
   `, { replacements: { codegs }, transaction });
 };
 
-const hasRemovedResponsibilities = async (codegs, ids, transaction) => {
-  const rows = await sequelize.query(`
-    SELECT 1 FROM responsables r
-    JOIN membres m ON m.nummembre = r."NumMembre"
-    WHERE r.codegs = :codegs AND m.id_menage NOT IN (:ids)
-    LIMIT 1
-  `, { replacements: { codegs, ids }, type: QueryTypes.SELECT, transaction });
-  return rows.length > 0;
-};
+  const hasRemovedResponsibilities = async (codegs, ids, transaction) => {
+    const rows = await sequelize.query(`
+      SELECT 1
+      FROM responsables r
+      JOIN membres m ON m.nummembre = r."NumMembre"
+      WHERE r.codegs = :codegs
+        AND m.id_menage NOT IN (:ids)
+        AND LOWER(TRIM(COALESCE(r."Poste", ''))) NOT IN ('', 'membre')
+      LIMIT 1
+    `, { replacements: { codegs, ids }, type: QueryTypes.SELECT, transaction });
+    return rows.length > 0;
+  };
 
 const reseauReference = async (nomgs, transaction) => {
   const rows = await Reseau.findAll({ attributes: ['NomGS'], transaction });

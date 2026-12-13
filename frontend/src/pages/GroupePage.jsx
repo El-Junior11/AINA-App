@@ -273,7 +273,14 @@ const GroupePage=()=>{
   const openEditModal=g=>{
     setEditingId(g.codegs);
     const formattedDate=g.date_creation?String(g.date_creation).slice(0,10):'';
-    setFormData({nomgs:g.nomgs||'',commune_id:g.commune_id||'',nummenage:g.nummenage||'',fokontany:g.fokontany||'',village:g.village||'',date_creation:formattedDate});
+    setFormData({
+      nomgs:g.nomgs||'',
+      commune_id:g.commune_id||'',
+      nummenage:g.nummenage||'',
+      fokontany:g.fokontany||'',
+      village:g.village||'',
+      date_creation:formattedDate
+    });
     setShowModal(true);
   };
 
@@ -487,7 +494,6 @@ const GroupePage=()=>{
                     list="g-menages-options"
                   />
                   <datalist id="g-menages-options">{menagesDisponibles.map(n=><option key={n} value={n}/>)}</datalist>
-                  <p className="mt-1 text-xs text-slate-500">Ménages existants : {menagesDisponibles.join(', ')||'Aucun'}</p>
                 </div>
               </div>
 
