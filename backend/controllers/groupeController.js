@@ -104,7 +104,13 @@ exports.getAllGroupes = async (req, res) => {
     const where = scope(req);
     if (req.query.commune_id !== undefined && !id(req.query.commune_id)) return fail(res, 400, 'Commune invalide.');
     if (admin(req) && req.query.commune_id) where.commune_id = id(req.query.commune_id);
-    return res.json(await Groupe.findAll({ where, order: [['codegs', 'DESC']] }));
+    return res.json(await Groupe.findAll({
+      where,
+      order: [
+        [sequelize.literal("CAST(NULLIF(SPLIT_PART(nummenage, ',', 1), '') AS INTEGER)"), 'ASC'],
+        ['codegs', 'ASC']
+      ]
+    }));
   } catch (err) { return handle(res, err, 'la récupération'); }
 };
 
